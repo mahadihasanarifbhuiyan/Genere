@@ -1,0 +1,14 @@
+I have installed Hyperframes motion + Edge TTS + FFmpeg and wishper.
+
+You can use google flow,kling, google gemini also. 
+
+
+Step 1: Read the leatest video script from Prompt folder(vs(num).md)
+Step 2: Read the master_prompt.md from Prompt
+Step 3: Create Project sub folder(VS(num)_title) in Projects folder
+Step 4: Watch the Style_Reference before creating any video
+Step 5: The video should be atleast 30-45 seconds max
+Step 6: The video must be in 9:16 ratio
+Step 7: Use Hyperframes, Edge TTS, FFmpeg, Whisper for creating videos
+Step 8: Include or Add bangla character voices
+Step 9: The final output should be in Export folder

@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --amber: #facc15;
+        --amber-deep: #f59e0b;
+        --red: #ef4444;
+        --green: #22c55e;
+        --ink: #ffffff;
+        --pill-bg: rgba(11, 13, 18, 0.86);
+        --font-bn: "Kalpurush", "Siyam Rupali", "Nirmala UI", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: var(--font-bn);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+
+      /* Scenes */
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .scene-img-wrap {
+        position: absolute;
+        inset: -3%;
+        width: 106%;
+        height: 106%;
+        transform-origin: center center;
+        will-change: transform;
+      }
+      .scene-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
+      }
+
+      /* Soft vignette for depth & crisp caption contrast */
+      .vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(180deg, rgba(10,12,18,0.42) 0%, rgba(10,12,18,0) 18%, rgba(10,12,18,0) 70%, rgba(10,12,18,0.58) 100%);
+        z-index: 20;
+      }
+
+      /* Progress bar */
+      #progress-track {
+        position: absolute;
+        top: 64px;
+        left: 72px;
+        right: 72px;
+        height: 8px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.28);
+        overflow: hidden;
+        z-index: 50;
+      }
+      #progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #facc15, #f97316);
+      }
+
+      /* Top status pill (inside safe area below top UI) */
+      .status-pill {
+        position: absolute;
+        top: 112px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 14px 36px;
+        border-radius: 999px;
+        background: rgba(11, 13, 18, 0.82);
+        border: 3px solid rgba(250, 204, 21, 0.85);
+        color: #fff;
+        font-size: 38px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        z-index: 45;
+      }
+      .status-pill .dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--amber);
+        margin-right: 12px;
+        vertical-align: middle;
+      }
+      .status-pill.red-pill {
+        border-color: rgba(239, 68, 68, 0.95);
+        background: rgba(127, 29, 29, 0.90);
+      }
+      .status-pill.red-pill .dot {
+        background: #fca5a5;
+      }
+
+      /* Bottom safe-zone karaoke captions (clear above bottom 22% UI) */
+      .caption-box {
+        position: absolute;
+        bottom: 350px;
+        left: 60px;
+        right: 60px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        z-index: 48;
+      }
+      .caption-pill {
+        display: inline-block;
+        max-width: 940px;
+        padding: 20px 42px;
+        border-radius: 28px;
+        background: var(--pill-bg);
+        border: 4px solid rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-size: 62px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: center;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+        text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+      }
+      .hl {
+        color: var(--amber);
+      }
+      .hl-red {
+        color: #ff6b6b;
+      }
+
+      /* Scene 1 phone bubble text overlay (fits inside the blank green bubble!) */
+      #phone-bubble-text {
+        position: absolute;
+        top: 842px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 310px;
+        text-align: center;
+        color: #064e3b;
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1.25;
+        opacity: 0;
+        z-index: 30;
+        pointer-events: none;
+      }
+
+      /* Comic SFX burst stickers */
+      .sfx-burst {
+        position: absolute;
+        padding: 14px 30px;
+        border-radius: 20px;
+        font-size: 48px;
+        font-weight: 700;
+        color: #111827;
+        background: #facc15;
+        border: 5px solid #111827;
+        box-shadow: 8px 8px 0 #111827;
+        opacity: 0;
+        z-index: 42;
+        white-space: nowrap;
+      }
+      .sfx-burst.red {
+        background: #ef4444;
+        color: #ffffff;
+      }
+      .sfx-burst.white {
+        background: #ffffff;
+        color: #111827;
+      }
+
+      /* Floating Zzz snore bubble (Scene 3) */
+      #zzz-group {
+        position: absolute;
+        top: 470px;
+        right: 130px;
+        z-index: 35;
+        pointer-events: none;
+      }
+      .zzz {
+        position: absolute;
+        font-family: Arial, sans-serif;
+        font-weight: 900;
+        color: #e0f2fe;
+        -webkit-text-stroke: 4px #0f172a;
+        opacity: 0;
+      }
+
+      /* Tea cup counter pills (Scene 4) */
+      #cup-counter {
+        position: absolute;
+        top: 230px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 14px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: rgba(11, 13, 18, 0.78);
+        border: 3px solid rgba(250, 204, 21, 0.7);
+        opacity: 0;
+        z-index: 40;
+      }
+      .cup-dot {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: #f59e0b;
+        border: 3px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        transform: scale(0);
+      }
+
+      /* Impact flash & dust lines */
+      #impact-flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 60;
+      }
+
+      /* Spider overlay (Scene 5) */
+      #spider-wrap {
+        position: absolute;
+        top: 0;
+        left: 190px;
+        width: 80px;
+        height: 480px;
+        opacity: 0;
+        z-index: 34;
+        transform-origin: top center;
+      }
+
+      /* Sparkles overlay (Scene 7) */
+      .sparkle-star {
+        position: absolute;
+        font-size: 72px;
+        opacity: 0;
+        z-index: 36;
+        filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+      }
+
+      /* Notification loop pill (Scene 8 end) */
+      #loop-notif {
+        position: absolute;
+        top: 250px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-40px) scale(0.8);
+        padding: 18px 34px;
+        border-radius: 26px;
+        background: #16a34a;
+        border: 4px solid #ffffff;
+        color: #fff;
+        font-size: 40px;
+        font-weight: 700;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+        white-space: nowrap;
+        opacity: 0;
+        z-index: 55;
+      }
+
+      /* Horn wave rings (Scene 6) */
+      .horn-wave {
+        position: absolute;
+        top: 440px;
+        left: 120px;
+        font-size: 54px;
+        font-weight: 700;
+        color: #facc15;
+        text-shadow: 0 4px 0 #111827, -2px -2px 0 #111827, 2px -2px 0 #111827, -2px 2px 0 #111827;
+        opacity: 0;
+        z-index: 36;
+      }
+
+      /* Subtle corner title tag */
+      #watermark-tag {
+        position: absolute;
+        bottom: 248px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        z-index: 44;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="35"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- SCENE 1: 0.0 - 3.0s -->
+      <div id="scene1" class="scene">
+        <div id="s1-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_1.jpg" alt="Scene 1" />
+        </div>
+        <div id="phone-bubble-text">দোস্ত,<br/>৫ মিনিটে আসছি!</div>
+      </div>
+
+      <!-- SCENE 2: 3.0 - 7.0s -->
+      <div id="scene2" class="scene">
+        <div id="s2-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_2.jpg" alt="Scene 2" />
+        </div>
+      </div>
+
+      <!-- SCENE 3: 7.0 - 12.0s -->
+      <div id="scene3" class="scene">
+        <div id="s3-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_3.jpg" alt="Scene 3" />
+        </div>
+        <div id="zzz-group">
+          <span id="z1" class="zzz" style="font-size:66px; top:80px; left:0;">Z</span>
+          <span id="z2" class="zzz" style="font-size:88px; top:20px; left:52px;">Z</span>
+          <span id="z3" class="zzz" style="font-size:112px; top:-55px; left:112px;">Z</span>
+        </div>
+      </div>
+
+      <!-- SCENE 4: 12.0 - 18.0s -->
+      <div id="scene4" class="scene">
+        <div id="s4-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_2.jpg" alt="Rafi waiting at the tea stall" />
+        </div>
+        <div id="cup-counter">
+          <div class="cup-dot" id="cup1">☕</div>
+          <div class="cup-dot" id="cup2">☕</div>
+          <div class="cup-dot" id="cup3">☕</div>
+          <div class="cup-dot" id="cup4">☕</div>
+          <div class="cup-dot" id="cup5">☕</div>
+          <div class="cup-dot" id="cup6">☕</div>
+          <div class="cup-dot" id="cup7">☕</div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: 18.0 - 23.0s -->
+      <div id="scene5" class="scene">
+        <div id="s5-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_2.jpg" alt="Rafi still waiting at the tea stall" />
+        </div>
+        <svg id="spider-wrap" viewBox="0 0 80 480">
+          <line x1="40" y1="0" x2="40" y2="410" stroke="#f8fafc" stroke-width="3" stroke-dasharray="6,3"/>
+          <g transform="translate(40,420)">
+            <ellipse cx="0" cy="0" rx="18" ry="15" fill="#111827" stroke="#000" stroke-width="2"/>
+            <circle cx="-6" cy="-3" r="3.5" fill="#fff"/>
+            <circle cx="6" cy="-3" r="3.5" fill="#fff"/>
+            <circle cx="-6" cy="-3" r="1.5" fill="#ef4444"/>
+            <circle cx="6" cy="-3" r="1.5" fill="#ef4444"/>
+            <path d="M-16,-6 Q-32,-18 -36,-2 M-18,0 Q-34,-2 -38,14 M-16,6 Q-30,14 -32,28 M16,-6 Q32,-18 36,-2 M18,0 Q34,-2 38,14 M16,6 Q30,14 32,28" stroke="#111827" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- SCENE 6: 23.0 - 27.0s -->
+      <div id="scene6" class="scene">
+        <div id="s6-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_6.jpg" alt="Scene 6" />
+        </div>
+        <div id="horn1" class="horn-wave">প্যাঁ! প্যাঁ! 🚗</div>
+      </div>
+
+      <!-- SCENE 7: 27.0 - 32.0s -->
+      <div id="scene7" class="scene">
+        <div id="s7-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_6.jpg" alt="Sumon getting ready" />
+        </div>
+        <div id="sp1" class="sparkle-star" style="top:310px; left:150px;">✨</div>
+        <div id="sp2" class="sparkle-star" style="top:460px; left:360px; font-size:58px;">⭐</div>
+        <div id="sp3" class="sparkle-star" style="top:290px; left:340px; font-size:50px;">✨</div>
+      </div>
+
+      <!-- SCENE 8: 32.0 - 35.0s -->
+      <div id="scene8" class="scene">
+        <div id="s8-wrap" class="scene-img-wrap">
+          <img class="scene-img" src="assets/images/scene_3.jpg" alt="Sumon still at home" />
+        </div>
+      </div>
+
+      <!-- Vignette -->
+      <div class="vignette"></div>
+
+      <!-- Top Progress Bar -->
+      <div id="progress-track"><div id="progress-fill"></div></div>
+
+      <!-- Top Status Pills -->
+      <div id="pill-1" class="status-pill"><span class="dot"></span>বাস্তবতা বনাম মেসেজ</div>
+      <div id="pill-2" class="status-pill"><span class="dot"></span>রাস্তায় নাকি ঘুমে?</div>
+      <div id="pill-3" class="status-pill"><span class="dot"></span>৩০ মিনিট পর…</div>
+      <div id="pill-4" class="status-pill red-pill"><span class="dot"></span>২ ঘণ্টা পর…</div>
+      <div id="pill-5" class="status-pill"><span class="dot"></span>অবশেষে এলো!</div>
+      <div id="pill-6" class="status-pill red-pill"><span class="dot"></span>ক্লাইম্যাক্স!</div>
+
+      <!-- SFX Comic Stickers -->
+      <div id="sfx-ping" class="sfx-burst" style="top:245px; right:80px; transform:rotate(8deg);">পিং! 🔔</div>
+      <div id="sfx-snore" class="sfx-burst white" style="top:310px; left:80px; transform:rotate(-7deg);">খররর… 😴</div>
+      <div id="sfx-shout" class="sfx-burst red" style="top:260px; right:70px; transform:rotate(9deg); font-size:56px;">কই তুই?! 🤬</div>
+      <div id="sfx-dun" class="sfx-burst red" style="top:270px; left:50%; transform:translateX(-50%) rotate(-4deg); font-size:60px;">ডান ডান! 😱</div>
+      <div id="sfx-thud" class="sfx-burst" style="top:460px; right:80px; transform:rotate(10deg); font-size:58px;">ধুম! 💥</div>
+
+      <!-- Safe-zone bottom captions -->
+      <div id="cap1" class="caption-box"><div class="caption-pill">দোস্ত, <span class="hl">৫ মিনিটে</span> আসছি!</div></div>
+      <div id="cap2" class="caption-box"><div class="caption-pill">বাহ! আজ তো <span class="hl">সময়মতো!</span></div></div>
+      <div id="cap3" class="caption-box"><div class="caption-pill"><span class="hl">রাস্তায় আছি</span> 🏃</div></div>
+      <div id="cap4" class="caption-box"><div class="caption-pill">৩০ মিনিট পর… <span class="hl">৭ কাপ চা!</span></div></div>
+      <div id="cap5" class="caption-box"><div class="caption-pill"><span class="hl-red">কই তুই?!</span></div></div>
+      <div id="cap6" class="caption-box"><div class="caption-pill">এই তো, মোড়ে! <span class="hl">জ্যাম 😓</span></div></div>
+      <div id="cap7" class="caption-box"><div class="caption-pill"><span class="hl-red">বিল তুই দিবি!</span></div></div>
+      <div id="cap8" class="caption-box"><div class="caption-pill"><span class="hl">৫ মিনিট দাঁড়া</span>, টাকা নিয়ে আসছি!</div></div>
+
+      <!-- Fresh loop notification -->
+      <div id="loop-notif">🔔 নতুন মেসেজ: ৫ মিনিটে আসছি!</div>
+
+      <!-- Subtle Series Tag -->
+      <div id="watermark-tag">বন্ধুর “৫ মিনিট” 😂</div>
+
+      <!-- Impact Flash -->
+      <div id="impact-flash"></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Global progress bar
+      tl.to("#progress-fill", { width: "100%", duration: 35, ease: "none" }, 0);
+
+      // Helper for scene visibility + soft punch-in
+      function showScene(id, start, end) {
+        tl.set(id, { opacity: 1 }, start);
+        tl.set(id, { opacity: 0 }, end);
+      }
+      function showCap(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: 26, scale: 0.92 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "back.out(1.7)" },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -12, duration: 0.14, ease: "power2.in" }, Math.max(start + 0.3, end - 0.14));
+      }
+      function showPill(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: -20, scale: 0.9 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -10, duration: 0.15 }, end - 0.15);
+      }
+      function popBurst(id, start, dur = 1.0) {
+        tl.fromTo(id,
+          { opacity: 0, scale: 0.2 },
+          { opacity: 1, scale: 1.08, duration: 0.16, ease: "back.out(2.2)" },
+          start
+        );
+        tl.to(id, { scale: 1, duration: 0.12 }, start + 0.16);
+        tl.to(id, { opacity: 0, scale: 0.85, duration: 0.18 }, start + dur);
+      }
+
+      // ─────────── SCENE 1 (0.0 – 3.0s) ───────────
+      showScene("#scene1", 0, 3.0);
+      tl.fromTo("#s1-wrap", { scale: 1.0 }, { scale: 1.16, duration: 3.0, ease: "power2.out" }, 0);
+      // Phone shake on message ping
+      tl.to("#s1-wrap", { x: 14, duration: 0.05 }, 0.22)
+        .to("#s1-wrap", { x: -12, duration: 0.05 }, 0.27)
+        .to("#s1-wrap", { x: 8, duration: 0.05 }, 0.32)
+        .to("#s1-wrap", { x: 0, duration: 0.06 }, 0.37);
+      // Green chat bubble text pops inside phone screen
+      tl.fromTo("#phone-bubble-text",
+        { opacity: 0, xPercent: -50, scale: 0.35 },
+        { opacity: 1, xPercent: -50, scale: 1.0, duration: 0.24, ease: "back.out(2.0)" },
+        0.28
+      );
+      tl.to("#phone-bubble-text", { scale: 1.08, duration: 2.4, ease: "power1.out" }, 0.55);
+      popBurst("#sfx-ping", 0.22, 1.3);
+      showPill("#pill-1", 0.05, 6.95);
+      showCap("#cap1", 0.38, 3.0);
+
+      // ─────────── SCENE 2 (3.0 – 7.0s) ───────────
+      showScene("#scene2", 3.0, 7.0);
+      tl.fromTo("#impact-flash", { opacity: 0.45 }, { opacity: 0, duration: 0.16, immediateRender: false }, 3.0);
+      tl.fromTo("#s2-wrap",
+        { scale: 1.08, y: 12 },
+        { scale: 1.0, y: 0, duration: 4.0, ease: "power2.out" },
+        3.0
+      );
+      // Cheerful bounce on thumbs-up chime
+      tl.to("#s2-wrap", { y: -16, duration: 0.16, ease: "power2.out" }, 5.32)
+        .to("#s2-wrap", { y: 0, duration: 0.22, ease: "bounce.out" }, 5.48);
+      showCap("#cap2", 3.2, 7.0);
+
+      // ─────────── SCENE 3 (7.0 – 12.0s) ───────────
+      showScene("#scene3", 7.0, 12.0);
+      tl.fromTo("#s3-wrap",
+        { scale: 1.0, y: 0 },
+        { scale: 1.12, y: -18, duration: 5.0, ease: "sine.inOut" },
+        7.0
+      );
+      showPill("#pill-2", 7.05, 11.95);
+      showCap("#cap3", 7.25, 12.0);
+      popBurst("#sfx-snore", 9.35, 1.85);
+      // Floating Zzz
+      ["#z1", "#z2", "#z3"].forEach((z, i) => {
+        tl.fromTo(z,
+          { opacity: 0, y: 20, scale: 0.5 },
+          { opacity: 1, y: -70 - i * 18, scale: 1.1, duration: 1.2, ease: "power1.out" },
+          9.25 + i * 0.28
+        );
+        tl.to(z, { opacity: 0, duration: 0.4 }, 10.6 + i * 0.2);
+      });
+
+      // ─────────── SCENE 4 (12.0 – 18.0s) ───────────
+      showScene("#scene4", 12.0, 18.0);
+      tl.fromTo("#impact-flash", { opacity: 0.4 }, { opacity: 0, duration: 0.15, immediateRender: false }, 12.0);
+      tl.fromTo("#s4-wrap",
+        { scale: 1.02 },
+        { scale: 1.13, duration: 6.0, ease: "none" },
+        12.0
+      );
+      showPill("#pill-3", 12.05, 17.95);
+      showCap("#cap4", 12.35, 18.0);
+      // 7 tea cups pop in synced with audio pops!
+      tl.fromTo("#cup-counter", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.2 }, 14.15);
+      for (let i = 1; i <= 7; i++) {
+        tl.to(`#cup${i}`, { scale: 1, duration: 0.18, ease: "back.out(2.6)" }, 14.35 + (i - 1) * 0.24);
+      }
+
+      // ─────────── SCENE 5 (18.0 – 23.0s) ───────────
+      showScene("#scene5", 18.0, 23.0);
+      tl.fromTo("#s5-wrap",
+        { scale: 1.0 },
+        { scale: 1.14, duration: 5.0, ease: "power1.in" },
+        18.0
+      );
+      showPill("#pill-4", 18.05, 22.95);
+      // Spider drops down & swings
+      tl.fromTo("#spider-wrap",
+        { opacity: 1, y: -320, rotation: -6 },
+        { opacity: 1, y: 0, rotation: 6, duration: 1.4, ease: "bounce.out" },
+        18.2
+      );
+      tl.to("#spider-wrap", { rotation: -5, duration: 0.8, ease: "sine.inOut" }, 19.6)
+        .to("#spider-wrap", { rotation: 4, duration: 0.8, ease: "sine.inOut" }, 20.4)
+        .to("#spider-wrap", { rotation: -3, duration: 0.8, ease: "sine.inOut" }, 21.2);
+      // Anger shake right on "কই তুই?!"
+      const shakeTimes = [20.1, 20.16, 20.22, 20.28, 20.34, 20.40, 20.46];
+      shakeTimes.forEach((t, idx) => {
+        tl.to("#s5-wrap", { x: idx % 2 === 0 ? 18 : -18, y: idx % 2 === 0 ? -10 : 10, duration: 0.05 }, t);
+      });
+      tl.to("#s5-wrap", { x: 0, y: 0, duration: 0.08 }, 20.52);
+      popBurst("#sfx-shout", 20.12, 1.85);
+      showCap("#cap5", 20.0, 23.0);
+
+      // ─────────── SCENE 6 (23.0 – 27.0s) ───────────
+      showScene("#scene6", 23.0, 27.0);
+      tl.fromTo("#s6-wrap",
+        { scale: 1.08, x: -16 },
+        { scale: 1.0, x: 0, duration: 4.0, ease: "power2.out" },
+        23.0
+      );
+      tl.fromTo("#horn1",
+        { opacity: 0, scale: 0.4, rotation: -10 },
+        { opacity: 1, scale: 1.05, rotation: -4, duration: 0.2, ease: "back.out(2.0)" },
+        23.08
+      );
+      tl.to("#horn1", { x: 10, duration: 0.08 }, 23.38)
+        .to("#horn1", { x: -8, duration: 0.08 }, 23.46)
+        .to("#horn1", { x: 0, duration: 0.08 }, 23.54)
+        .to("#horn1", { opacity: 0, duration: 0.25 }, 25.0);
+      showCap("#cap6", 23.4, 27.0);
+
+      // ─────────── SCENE 7 (27.0 – 32.0s) ───────────
+      showScene("#scene7", 27.0, 32.0);
+      tl.fromTo("#s7-wrap",
+        { scale: 1.0 },
+        { scale: 1.13, duration: 5.0, ease: "power2.out" },
+        27.0
+      );
+      showPill("#pill-5", 27.05, 29.8);
+      // Fresh arrival sparkles
+      ["#sp1", "#sp2", "#sp3"].forEach((sp, i) => {
+        tl.fromTo(sp,
+          { opacity: 0, scale: 0.3, rotation: -20 },
+          { opacity: 1, scale: 1.15, rotation: 20, duration: 0.35, ease: "back.out(2.0)" },
+          27.18 + i * 0.14
+        );
+        tl.to(sp, { opacity: 0, scale: 0.5, duration: 0.35 }, 28.5 + i * 0.12);
+      });
+      // Dramatic DUN DUN impact!
+      tl.fromTo("#impact-flash", { opacity: 0.6 }, { opacity: 0, duration: 0.22, immediateRender: false }, 30.25);
+      tl.to("#s7-wrap", { scale: 1.22, x: -12, duration: 0.12, ease: "power4.out" }, 30.25);
+      popBurst("#sfx-dun", 30.25, 1.5);
+      showCap("#cap7", 28.85, 32.0);
+
+      // ─────────── SCENE 8 (32.0 – 35.0s) ───────────
+      showScene("#scene8", 32.0, 35.0);
+      tl.fromTo("#impact-flash", { opacity: 0.55 }, { opacity: 0, duration: 0.16, immediateRender: false }, 32.0);
+      tl.fromTo("#s8-wrap",
+        { scale: 1.06, rotation: -1.5 },
+        { scale: 1.15, rotation: 1.5, duration: 3.0, ease: "power1.inOut" },
+        32.0
+      );
+      showPill("#pill-6", 32.05, 34.4);
+      showCap("#cap8", 32.15, 34.55);
+      // Faint thud shake
+      tl.to("#s8-wrap", { y: 20, duration: 0.06 }, 33.75)
+        .to("#s8-wrap", { y: -14, duration: 0.06 }, 33.81)
+        .to("#s8-wrap", { y: 0, duration: 0.09 }, 33.87);
+      popBurst("#sfx-thud", 33.72, 0.9);
+      // Seamless loop notification ping!
+      tl.fromTo("#loop-notif",
+        { opacity: 0, y: -40, scale: 0.8 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "back.out(2.0)" },
+        34.42
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

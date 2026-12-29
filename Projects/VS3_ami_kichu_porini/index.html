@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Nirmala UI";
+        src: url("assets/fonts/Nirmala.ttf") format("truetype");
+        font-display: block;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        margin: 0;
+        overflow: hidden;
+        background: #d7eff2;
+        color: #172033;
+        font-family: "Nirmala UI", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #d7eff2;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        background:
+          radial-gradient(ellipse at 50% 37%, rgba(255,255,255,.62), transparent 49%),
+          linear-gradient(160deg, #f8dfaa 0%, #f6c76f 54%, #e99450 100%);
+      }
+      .scene::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        opacity: .13;
+        background-image: radial-gradient(#4b2b1d 1px, transparent 1px);
+        background-size: 15px 15px;
+        pointer-events: none;
+      }
+      .scene.cool {
+        background:
+          radial-gradient(ellipse at 50% 36%, rgba(255,255,255,.7), transparent 48%),
+          linear-gradient(160deg, #d8f0f3 0%, #a8d6cf 54%, #6eb6a5 100%);
+      }
+      .scene.exam {
+        background:
+          radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.42), transparent 50%),
+          linear-gradient(160deg, #c8dcec 0%, #91bbd0 50%, #547d99 100%);
+      }
+      .scene.result {
+        background:
+          radial-gradient(ellipse at 50% 34%, rgba(255,255,255,.55), transparent 48%),
+          linear-gradient(155deg, #f5d6a0 0%, #eeb36a 55%, #c97847 100%);
+      }
+      .scene.field {
+        background:
+          radial-gradient(ellipse at 50% 34%, rgba(255,255,255,.5), transparent 46%),
+          linear-gradient(180deg, #aee4e9 0%, #8bd1bb 52%, #70ae6b 100%);
+      }
+      .cloud {
+        position: absolute;
+        z-index: 0;
+        width: 230px;
+        height: 70px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.62);
+        filter: blur(1px);
+      }
+      .cloud::before, .cloud::after {
+        position: absolute;
+        bottom: 20px;
+        content: "";
+        border-radius: 50%;
+        background: inherit;
+      }
+      .cloud::before { left: 36px; width: 90px; height: 90px; }
+      .cloud::after { right: 34px; width: 110px; height: 110px; }
+      .cloud-a { top: 270px; left: 0; }
+      .cloud-b { top: 425px; right: 0; transform: scale(.75); }
+      .horizon {
+        position: absolute;
+        z-index: 1;
+        right: 0;
+        bottom: 220px;
+        left: 0;
+        height: 360px;
+        border-top: 12px solid rgba(255,255,255,.75);
+        background:
+          linear-gradient(180deg, transparent 0 18%, rgba(255,255,255,.18) 18% 20%, transparent 20%),
+          linear-gradient(180deg, #84c66f 0%, #4f9a5c 100%);
+        border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+      }
+      .building {
+        position: absolute;
+        z-index: 1;
+        right: 70px;
+        bottom: 365px;
+        left: 70px;
+        height: 540px;
+        border: 12px solid #79462f;
+        border-bottom-width: 24px;
+        border-radius: 28px 28px 0 0;
+        background: linear-gradient(180deg, #ffe9b7, #f4c778);
+        box-shadow: 0 22px 0 rgba(68,45,33,.18);
+      }
+      .building-roof {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 95px;
+        border: 10px solid #79462f;
+        border-radius: 24px 24px 8px 8px;
+        background: #c76146;
+        clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+      }
+      .building-window {
+        position: absolute;
+        top: 175px;
+        width: 180px;
+        height: 205px;
+        border: 12px solid #79462f;
+        border-radius: 16px;
+        background:
+          linear-gradient(90deg, transparent 46%, #79462f 46% 54%, transparent 54%),
+          linear-gradient(180deg, transparent 46%, #79462f 46% 54%, transparent 54%),
+          #9dd5dc;
+      }
+      .building-window.left { left: 110px; }
+      .building-window.right { right: 110px; }
+      .door {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 190px;
+        height: 330px;
+        border: 12px solid #79462f;
+        border-bottom: 0;
+        border-radius: 100px 100px 0 0;
+        background: #63839a;
+        transform: translateX(-50%);
+      }
+      .tree {
+        position: absolute;
+        z-index: 2;
+        bottom: 540px;
+        width: 210px;
+        height: 400px;
+      }
+      .tree::before {
+        position: absolute;
+        bottom: 0;
+        left: 92px;
+        width: 38px;
+        height: 190px;
+        content: "";
+        border-radius: 16px;
+        background: #79513a;
+      }
+      .tree::after {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 210px;
+        height: 220px;
+        content: "";
+        border-radius: 48% 52% 43% 57%;
+        background: #47925d;
+        box-shadow: 35px 48px 0 -12px #61a96a, -28px 75px 0 -20px #388453;
+      }
+      .tree.left { left: 0; }
+      .tree.right { right: 0; transform: scale(.82); }
+      .exam-board {
+        position: absolute;
+        z-index: 1;
+        top: 235px;
+        right: 65px;
+        left: 65px;
+        height: 350px;
+        border: 18px solid #70442e;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #356c61, #244c50);
+        box-shadow: 0 18px 0 rgba(29,52,48,.2);
+      }
+      .exam-board::before {
+        position: absolute;
+        top: 50px;
+        right: 50px;
+        left: 50px;
+        height: 11px;
+        content: "";
+        background: rgba(255,255,255,.25);
+        box-shadow: 0 55px 0 rgba(255,255,255,.17), 0 110px 0 rgba(255,255,255,.14);
+      }
+      .notice-board {
+        position: absolute;
+        z-index: 2;
+        top: 270px;
+        right: 86px;
+        left: 86px;
+        height: 390px;
+        padding: 26px;
+        border: 18px solid #75482d;
+        border-radius: 20px;
+        background: #f7e7bd;
+        box-shadow: 0 20px 0 rgba(64,43,30,.2);
+        transform: rotate(-1deg);
+      }
+      .notice-title {
+        margin: 0 auto 24px;
+        width: 74%;
+        padding: 10px;
+        border-radius: 12px;
+        background: #b94d3c;
+        color: #fff8df;
+        font-size: 38px;
+        font-weight: 900;
+        text-align: center;
+      }
+      .score-row {
+        display: flex;
+        justify-content: space-around;
+        gap: 20px;
+      }
+      .score {
+        display: grid;
+        place-items: center;
+        width: 300px;
+        height: 180px;
+        border: 6px dashed #9a6b45;
+        border-radius: 14px;
+        background: #fffaf0;
+        color: #253649;
+        font: 900 78px Arial, sans-serif;
+      }
+      .score.zero { color: #d52828; transform: rotate(4deg); }
+      .field-line {
+        position: absolute;
+        z-index: 2;
+        right: 0;
+        bottom: 330px;
+        left: 0;
+        height: 190px;
+        border-top: 10px dashed rgba(255,255,255,.72);
+        border-bottom: 10px solid rgba(255,255,255,.65);
+        border-radius: 50%;
+      }
+      .character-card {
+        position: absolute;
+        z-index: 5;
+        width: 430px;
+        height: 575px;
+        overflow: hidden;
+        border: 8px solid #fff9e9;
+        border-radius: 34px;
+        background: #f8f2e3;
+        box-shadow: 0 18px 0 rgba(58,42,30,.16), 0 28px 58px rgba(34,40,47,.22);
+        transform-origin: center center;
+      }
+      .character-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .card-large {
+        width: 550px;
+        height: 735px;
+      }
+      .card-left { left: 54px; top: 430px; }
+      .card-right { right: 54px; top: 430px; }
+      .card-small {
+        width: 360px;
+        height: 480px;
+        top: 500px;
+      }
+      #s6-sumon, #s6-rafi { top: 680px; }
+      .card-center {
+        left: 265px;
+        top: 390px;
+        width: 550px;
+        height: 735px;
+      }
+      .prop {
+        position: absolute;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        min-width: 130px;
+        min-height: 100px;
+        padding: 16px 25px;
+        border: 6px solid #1e293b;
+        border-radius: 24px;
+        background: #fff7db;
+        color: #1e293b;
+        font-size: 68px;
+        font-weight: 900;
+        line-height: 1;
+        box-shadow: 0 11px 0 rgba(20,32,45,.18);
+        opacity: 0;
+      }
+      .prop-label {
+        min-height: 86px;
+        padding: 12px 24px;
+        background: #facc15;
+        font-size: 42px;
+        white-space: nowrap;
+      }
+      .prop-red { background: #ef5c50; color: #fff; }
+      .prop-green { background: #91e2a8; }
+      .prop-blue { background: #bddcf5; }
+      .p-top { top: 300px; left: 50%; transform: translateX(-50%) rotate(-4deg); }
+      .p-left { top: 830px; left: 120px; transform: rotate(-7deg); }
+      .p-right { top: 825px; right: 120px; transform: rotate(6deg); }
+      .caption {
+        position: absolute;
+        z-index: 30;
+        right: 58px;
+        bottom: 560px;
+        left: 58px;
+        display: grid;
+        min-height: 128px;
+        place-items: center;
+        padding: 18px 26px;
+        border: 5px solid rgba(255,255,255,.96);
+        border-radius: 30px;
+        background: rgba(15,23,42,.96);
+        color: #fff;
+        font-size: 51px;
+        font-weight: 900;
+        line-height: 1.24;
+        text-align: center;
+        text-shadow: 0 2px 2px #111827;
+        box-shadow: 0 14px 38px rgba(0,0,0,.24);
+        opacity: 0;
+      }
+      .caption .hl { color: #fde047; }
+      .caption.red {
+        border-color: #fecaca;
+        background: rgba(127,29,29,.97);
+      }
+      .caption.compact { font-size: 43px; }
+      .pill {
+        position: absolute;
+        z-index: 31;
+        top: 118px;
+        left: 50%;
+        padding: 17px 30px;
+        border: 4px solid #facc15;
+        border-radius: 999px;
+        background: rgba(15,23,42,.94);
+        color: #fff;
+        font-size: 34px;
+        font-weight: 900;
+        white-space: nowrap;
+        box-shadow: 0 9px 24px rgba(0,0,0,.2);
+        opacity: 0;
+      }
+      .paper {
+        position: absolute;
+        z-index: 6;
+        width: 270px;
+        height: 220px;
+        border: 6px solid #9a714d;
+        border-radius: 10px;
+        background:
+          repeating-linear-gradient(180deg, transparent 0 28px, rgba(53,99,126,.25) 29px 32px),
+          #fffaf0;
+        box-shadow: 0 12px 0 rgba(67,49,35,.18);
+      }
+      .paper.one { top: 860px; left: 390px; transform: rotate(-8deg); }
+      .paper.two { top: 830px; left: 430px; transform: rotate(6deg); }
+      .paper.three { top: 790px; left: 470px; transform: rotate(-2deg); }
+      .paper.blank { top: 870px; left: 205px; width: 300px; height: 190px; transform: rotate(-5deg); }
+      .book-wall {
+        position: absolute;
+        z-index: 8;
+        top: 690px;
+        left: 405px;
+        width: 270px;
+        height: 355px;
+      }
+      .book {
+        position: absolute;
+        left: 0;
+        width: 270px;
+        height: 86px;
+        border: 6px solid #253142;
+        border-radius: 13px;
+        background: #e85f4c;
+        box-shadow: 0 9px 0 rgba(22,35,48,.2);
+      }
+      .book:nth-child(2) { top: 92px; left: 12px; background: #f4c344; }
+      .book:nth-child(3) { top: 184px; left: -8px; background: #5797b5; }
+      .book:nth-child(4) { top: 276px; left: 16px; background: #76b47c; }
+      .clock {
+        position: absolute;
+        z-index: 8;
+        top: 285px;
+        right: 80px;
+        display: grid;
+        place-items: center;
+        width: 160px;
+        height: 160px;
+        border: 12px solid #70442e;
+        border-radius: 50%;
+        background: #fff7db;
+        color: #27394b;
+        font: 900 52px Arial, sans-serif;
+        box-shadow: 0 10px 0 rgba(39,57,75,.18);
+      }
+      .tear {
+        position: absolute;
+        z-index: 8;
+        width: 36px;
+        height: 50px;
+        border-radius: 65% 35% 62% 38%;
+        background: linear-gradient(160deg, #fff, #45b5e8 65%);
+        box-shadow: 0 4px 10px rgba(18,115,171,.32);
+        opacity: 0;
+      }
+      .tear.t1 { top: 675px; left: 360px; }
+      .tear.t2 { top: 710px; left: 690px; transform: scale(.78); }
+      .dust {
+        position: absolute;
+        z-index: 11;
+        bottom: 600px;
+        width: 124px;
+        height: 62px;
+        border-radius: 999px;
+        background: rgba(255,249,230,.88);
+        box-shadow: 0 8px 14px rgba(65,80,48,.16);
+        opacity: 0;
+      }
+      .dust::before, .dust::after {
+        position: absolute;
+        bottom: 14px;
+        content: "";
+        border-radius: 50%;
+        background: inherit;
+      }
+      .dust::before { left: 17px; width: 50px; height: 50px; }
+      .dust::after { right: 16px; width: 62px; height: 62px; }
+      .dust.d1 { left: 120px; }
+      .dust.d2 { right: 120px; bottom: 730px; }
+      .star {
+        position: absolute;
+        z-index: 9;
+        width: 86px;
+        height: 86px;
+        background: #facc15;
+        clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+        opacity: 0;
+      }
+      .star.a { top: 690px; left: 120px; }
+      .star.b { top: 745px; right: 120px; width: 68px; height: 68px; }
+      #s4-stack {
+        width: 150px;
+        height: 150px;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #facc15;
+        box-shadow: none;
+        clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+      }
+      .clock-hand {
+        position: absolute;
+        bottom: 50%;
+        left: 50%;
+        width: 9px;
+        border-radius: 9px;
+        background: #27394b;
+        transform-origin: 50% 100%;
+      }
+      .clock-hand.hour { height: 44px; transform: translateX(-50%) rotate(35deg); }
+      .clock-hand.minute { height: 62px; transform: translateX(-50%) rotate(120deg); }
+      .badge {
+        position: absolute;
+        z-index: 10;
+        top: 710px;
+        left: 50%;
+        padding: 16px 30px;
+        border: 6px solid #1e293b;
+        border-radius: 18px;
+        background: #facc15;
+        color: #1e293b;
+        font-size: 45px;
+        font-weight: 900;
+        box-shadow: 0 10px 0 rgba(30,41,59,.18);
+        opacity: 0;
+      }
+      #progress-track {
+        position: absolute;
+        z-index: 45;
+        top: 44px;
+        right: 68px;
+        left: 68px;
+        height: 10px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: rgba(255,255,255,.62);
+      }
+      #progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: #facc15;
+      }
+      #flash {
+        position: absolute;
+        z-index: 42;
+        inset: 0;
+        background: #fff7db;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .vignette {
+        position: absolute;
+        z-index: 40;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(20,25,30,.08), transparent 18%, transparent 72%, rgba(20,25,30,.18));
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+      <audio id="master-audio" src="assets/audio/master_14lufs.wav" data-start="0" data-duration="35" data-volume="1" preload="auto"></audio>
+      <section id="scene1" class="scene">
+        <div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+        <div class="building">
+          <div class="building-roof"></div>
+          <div class="building-window left"></div><div class="building-window right"></div>
+          <div class="door"></div>
+        </div>
+        <div class="tree left"></div><div class="tree right"></div>
+        <div id="s1-sumon" class="character-card card-center card-large"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="tear1" class="tear t1"></div><div id="tear2" class="tear t2"></div>
+        <div id="s1-burst" class="badge">আহা!</div>
+        <div id="pill1" class="pill" data-layout-allow-safe-zone>EXAM DAY • THE CLAIM</div>
+        <div id="cap1" class="caption" data-layout-allow-safe-zone>দোস্ত, আমি <span class="hl">কিছুই পড়িনি!</span></div>
+      </section>
+
+      <section id="scene2" class="scene cool">
+        <div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+        <div class="building">
+          <div class="building-roof"></div>
+          <div class="building-window left"></div><div class="building-window right"></div>
+          <div class="door"></div>
+        </div>
+        <div id="s2-rafi" class="character-card card-left"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="s2-sumon" class="character-card card-right"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="s2-heart" class="prop prop-red p-top">♥</div>
+        <div id="s2-pat" class="star a"></div>
+        <div id="pill2" class="pill" data-layout-allow-safe-zone>বন্ধুত্বের পরীক্ষা</div>
+        <div id="cap2" class="caption" data-layout-allow-safe-zone>যাক! আমি <span class="hl">একা না!</span></div>
+      </section>
+
+      <section id="scene3" class="scene exam">
+        <div class="exam-board"></div>
+        <div id="clock3" class="clock"><span class="clock-hand hour"></span><span class="clock-hand minute"></span></div>
+        <div id="desk3a" class="paper blank"></div>
+        <div class="paper one"></div>
+        <div id="s3-rafi" class="character-card card-left card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="s3-sumon" class="character-card card-right card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="s3-pen" class="prop prop-blue p-left">✎</div>
+        <div id="s3-smoke" class="dust d2"></div>
+        <div id="pill3" class="pill" data-layout-allow-safe-zone>EXAM STARTS</div>
+        <div id="cap3" class="caption" data-layout-allow-safe-zone>প্রশ্ন দেখে রাফি:</div>
+      </section>
+
+      <section id="scene4" class="scene exam">
+        <div class="exam-board"></div>
+        <div id="s4-sumon" class="character-card card-left"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="s4-rafi" class="character-card card-right card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="paper1" class="paper one"></div><div id="paper2" class="paper two"></div><div id="paper3" class="paper three"></div>
+        <div id="s4-stack" class="prop p-right"></div>
+        <div id="s4-stars" class="star b"></div>
+        <div id="pill4" class="pill" data-layout-allow-safe-zone>THE EXTRA-PAPER PLOT TWIST</div>
+        <div id="cap4" class="caption" data-layout-allow-safe-zone>“স্যার, <span class="hl">এক্সট্রা পেপার!</span>”</div>
+      </section>
+
+      <section id="scene5" class="scene cool">
+        <div class="exam-board"></div>
+        <div id="s5-rafi" class="character-card card-left card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="s5-sumon" class="character-card card-right card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="book-wall" class="book-wall">
+          <div class="book"></div><div class="book"></div><div class="book"></div><div class="book"></div>
+        </div>
+        <div id="pill5" class="pill" data-layout-allow-safe-zone>NO HELP FOR YOU, FRIEND</div>
+        <div id="cap5a" class="caption compact" data-layout-allow-safe-zone>“দোস্ত, একটা অন্তত বল!”</div>
+        <div id="cap5b" class="caption red compact" data-layout-allow-safe-zone>“আমি <span class="hl">কিছু পারি না!</span>”</div>
+      </section>
+
+      <section id="scene6" class="scene result">
+        <div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+        <div class="building">
+          <div class="building-roof"></div>
+          <div class="building-window left"></div><div class="building-window right"></div>
+          <div class="door"></div>
+        </div>
+        <div id="notice6" class="notice-board">
+          <div class="notice-title">EXAM RESULTS</div>
+          <div class="score-row"><div id="score95" class="score">95</div><div id="score0" class="score zero">0</div></div>
+        </div>
+        <div id="s6-sumon" class="character-card card-left card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="s6-rafi" class="character-card card-right card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="tear6a" class="tear t1"></div><div id="tear6b" class="tear t2"></div>
+        <div id="pill6" class="pill" data-layout-allow-safe-zone>RESULT DAY</div>
+        <div id="cap6" class="caption" data-layout-allow-safe-zone>“শেষ! মাত্র <span class="hl">৯৫ পেলাম!</span>”</div>
+      </section>
+
+      <section id="scene7" class="scene field">
+        <div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+        <div class="horizon"></div>
+        <div class="field-line"></div>
+        <div id="s7-sumon" class="character-card card-left"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+        <div id="s7-rafi" class="character-card card-right"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+        <div id="dust7a" class="dust d1"></div><div id="dust7b" class="dust d2"></div>
+        <div id="s7-sheet" class="prop prop-label p-top">উত্তরপত্র</div>
+        <div id="s7-bonk" class="star a"></div><div id="s7-bonk2" class="star b"></div>
+        <div id="pill7" class="pill" data-layout-allow-safe-zone>PAYBACK!</div>
+        <div id="cap7" class="caption compact red" data-layout-allow-safe-zone>তোর “কিছুই পড়িনি”র <span class="hl">গুষ্টি কিলাই!</span></div>
+        <div id="loop-tear" class="tear t1"></div>
+      </section>
+
+      <div class="vignette"></div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="flash"></div>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progress-fill", { width: "100%", duration: 35, ease: "none" }, 0);
+
+      function scene(id, start, end, targets) {
+        tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out", immediateRender: false }, start);
+        tl.to(id, { opacity: 0, duration: 0.18, ease: "power1.in" }, end - 0.18);
+        targets.forEach((target, i) => {
+          tl.fromTo(target,
+            { opacity: 0, y: 34, scale: 0.92 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)", immediateRender: false },
+            start + 0.1 + i * 0.08
+          );
+        });
+      }
+      function caption(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: 28, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)", immediateRender: false },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -12, duration: 0.16 }, end - 0.16);
+      }
+      function pill(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: -18, xPercent: -50, scale: 0.9 },
+          { opacity: 1, y: 0, xPercent: -50, scale: 1, duration: 0.24, ease: "back.out(1.7)", immediateRender: false },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -10, duration: 0.16 }, end - 0.16);
+      }
+      function bounce(id, time, y = -38) {
+        tl.to(id, { y, rotation: -5, duration: 0.16, ease: "power2.out" }, time)
+          .to(id, { y: 0, rotation: 0, duration: 0.28, ease: "bounce.out" }, time + 0.16);
+      }
+      function flash(time, amount = 0.34) {
+        tl.fromTo("#flash",
+          { opacity: amount },
+          { opacity: 0, duration: 0.14, immediateRender: false },
+          time
+        );
+      }
+
+      scene("#scene1", 0, 3, ["#s1-sumon", "#s1-burst"]);
+      tl.to("#s1-sumon", { scale: 1.08, duration: 2.28, ease: "power1.out" }, 0.5);
+      tl.to("#tear1", { y: 105, x: -28, opacity: 1, duration: 0.62, repeat: 2, yoyo: true }, 0.34);
+      tl.to("#tear2", { y: 130, x: 30, opacity: 1, duration: 0.7, repeat: 2, yoyo: true }, 0.52);
+      bounce("#s1-burst", 0.6, -44);
+      pill("#pill1", 0.06, 2.92);
+      caption("#cap1", 0.36, 3);
+
+      scene("#scene2", 3, 8, ["#s2-rafi", "#s2-sumon", "#s2-heart", "#s2-pat"]);
+      tl.to("#s2-rafi", { y: -18, duration: 0.28, repeat: 5, yoyo: true, ease: "sine.inOut" }, 3.55);
+      tl.to("#s2-sumon", { rotation: -3, scale: 1.05, duration: 0.28, repeat: 3, yoyo: true }, 4.1);
+      bounce("#s2-heart", 4.0, -50);
+      tl.to("#s2-pat", { rotation: 25, scale: 1.25, duration: 0.22, repeat: 3, yoyo: true }, 5.2);
+      flash(3.0, 0.2);
+      pill("#pill2", 3.08, 7.92);
+      caption("#cap2", 3.4, 8);
+
+      scene("#scene3", 8, 13, ["#s3-rafi", "#s3-sumon", "#clock3", "#desk3a", "#s3-pen", "#s3-smoke"]);
+      tl.to("#clock3", { rotation: 8, duration: 0.18, repeat: 8, yoyo: true, ease: "none" }, 8.45);
+      tl.to("#s3-sumon", { x: 20, rotation: 2, duration: 0.18, repeat: 8, yoyo: true, ease: "none" }, 8.85);
+      tl.to("#s3-rafi", { rotation: 8, x: 18, duration: 0.42, ease: "power2.out" }, 11.1);
+      tl.to("#s3-smoke", { opacity: 1, y: -75, x: 25, duration: 0.75, repeat: 2, yoyo: true }, 9.0);
+      bounce("#s3-pen", 9.05, -30);
+      pill("#pill3", 8.08, 12.92);
+      caption("#cap3", 8.45, 13);
+
+      scene("#scene4", 13, 18, ["#s4-sumon", "#s4-rafi", "#paper1", "#paper2", "#paper3", "#s4-stack", "#s4-stars"]);
+      [13.35, 14.0, 14.65, 15.3, 15.95].forEach((time, i) => {
+        tl.fromTo("#paper" + (i % 3 + 1),
+          { opacity: 0, y: -250, rotation: -18 },
+          { opacity: 1, y: 0, rotation: (i % 2 ? 8 : -6), duration: 0.46, ease: "bounce.out", immediateRender: false },
+          time
+        );
+      });
+      tl.to("#s4-rafi", { rotation: -6, x: -18, duration: 0.2, repeat: 4, yoyo: true }, 14.7);
+      bounce("#s4-stack", 15.5, -55);
+      bounce("#s4-stars", 16.15, -28);
+      flash(13.18, 0.24);
+      pill("#pill4", 13.08, 17.92);
+      caption("#cap4", 13.38, 18);
+
+      scene("#scene5", 18, 23, ["#s5-rafi", "#s5-sumon", "#book-wall"]);
+      tl.fromTo("#book-wall .book", { x: 210, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, stagger: 0.22, ease: "back.out(1.2)", immediateRender: false }, 18.28);
+      tl.to("#s5-sumon", { scale: 1.06, duration: 0.26, repeat: 3, yoyo: true }, 19.7);
+      tl.to("#s5-rafi", { x: 18, rotation: -3, duration: 0.18, repeat: 4, yoyo: true }, 18.75);
+      flash(20.3, 0.22);
+      pill("#pill5", 18.08, 22.92);
+      caption("#cap5a", 18.35, 20.45);
+      caption("#cap5b", 20.55, 23);
+
+      scene("#scene6", 23, 29, ["#notice6", "#s6-sumon", "#s6-rafi", "#score95", "#score0", "#tear6a", "#tear6b"]);
+      tl.to("#notice6", { rotation: 1.5, duration: 0.18, repeat: 3, yoyo: true }, 23.55);
+      tl.to("#s6-sumon", { x: -24, rotation: -2, duration: 0.35, repeat: 2, yoyo: true }, 24.0);
+      tl.to("#s6-rafi", { scale: 1.12, x: -38, duration: 0.55, ease: "power2.inOut" }, 26.0);
+      tl.to("#score0", { scale: 1.35, rotation: 12, duration: 0.28, repeat: 1, yoyo: true }, 26.35);
+      tl.to("#tear6a", { opacity: 1, y: 85, duration: 0.8, repeat: 2, yoyo: true }, 24.25);
+      tl.to("#tear6b", { opacity: 1, y: 85, duration: 0.8, repeat: 2, yoyo: true }, 24.5);
+      flash(26.0, 0.32);
+      pill("#pill6", 23.08, 28.92);
+      caption("#cap6", 23.4, 29);
+
+      scene("#scene7", 29, 35, ["#s7-sumon", "#s7-rafi", "#dust7a", "#dust7b", "#s7-sheet", "#s7-bonk", "#s7-bonk2", "#loop-tear"]);
+      tl.to("#s7-sumon", { x: 250, y: -18, rotation: 5, duration: 0.62, repeat: 4, yoyo: true, ease: "power1.inOut" }, 29.65);
+      tl.to("#s7-rafi", { x: -230, y: 16, rotation: -5, duration: 0.62, repeat: 4, yoyo: true, ease: "power1.inOut" }, 29.65);
+      tl.to("#dust7a", { x: 300, y: -18, duration: 0.5, repeat: 5, yoyo: true }, 29.72);
+      tl.to("#dust7b", { x: -250, y: 18, duration: 0.48, repeat: 5, yoyo: true }, 29.78);
+      bounce("#s7-sheet", 30.0, -48);
+      bounce("#s7-bonk", 32.1, -30);
+      bounce("#s7-bonk2", 32.35, -24);
+      tl.to("#s7-sumon", { x: 250, y: 0, rotation: 0, scale: 1.35, duration: 0.48, ease: "back.out(1.1)" }, 34.35);
+      tl.to("#s7-rafi", { opacity: 0, scale: 0.9, duration: 0.4, ease: "power2.in" }, 34.4);
+      tl.to("#loop-tear", { opacity: 1, y: 50, duration: 0.4 }, 34.45);
+      flash(32.55, 0.42);
+      pill("#pill7", 29.08, 34.92);
+      caption("#cap7", 29.35, 35);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

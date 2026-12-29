@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Nirmala UI";
+        src: url("assets/fonts/Nirmala.ttf") format("truetype");
+        font-display: block;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        margin: 0;
+        overflow: hidden;
+        background: #f2bf69;
+        color: #17202a;
+        font-family: "Nirmala UI", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f5c46e;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        background:
+          radial-gradient(ellipse at 50% 37%, rgba(255,255,255,.55), transparent 49%),
+          linear-gradient(160deg, #f8dc9c 0%, #f5bd62 54%, #e99450 100%);
+      }
+      .scene::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        opacity: .14;
+        background-image: radial-gradient(#4b2b1d 1px, transparent 1px);
+        background-size: 15px 15px;
+      }
+      .scene.cool {
+        background:
+          radial-gradient(ellipse at 48% 37%, rgba(255,255,255,.54), transparent 49%),
+          linear-gradient(155deg, #c8e4f0 0%, #86c3ca 57%, #429394 100%);
+      }
+      .scene.rose {
+        background:
+          radial-gradient(ellipse at 48% 37%, rgba(255,255,255,.56), transparent 49%),
+          linear-gradient(155deg, #f8d3b9 0%, #ed9e7a 58%, #b95858 100%);
+      }
+      .scene.deep {
+        background:
+          radial-gradient(ellipse at 50% 36%, rgba(255,235,174,.38), transparent 48%),
+          linear-gradient(160deg, #7d88a2 0%, #46556e 58%, #283448 100%);
+      }
+      .scene-content {
+        position: absolute;
+        inset: 180px 45px 300px;
+      }
+      .character-card {
+        position: absolute;
+        width: 500px;
+        height: 670px;
+        overflow: hidden;
+        border: 7px solid #fff9e9;
+        border-radius: 34px;
+        background: #f8f2e3;
+        box-shadow: 0 18px 0 rgba(87, 47, 22, .16), 0 30px 60px rgba(49, 31, 23, .2);
+        transform-origin: center center;
+      }
+      .character-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .card-left { left: 20px; top: 210px; }
+      .card-right { right: 20px; top: 210px; }
+      .card-center {
+        left: 50%;
+        top: 145px;
+        width: 620px;
+        height: 830px;
+        transform: translateX(-50%);
+      }
+      .card-small {
+        width: 430px;
+        height: 575px;
+        top: 320px;
+      }
+      .prop {
+        position: absolute;
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        min-width: 150px;
+        min-height: 120px;
+        padding: 18px 28px;
+        border: 6px solid #1e293b;
+        border-radius: 26px;
+        background: #fff7db;
+        color: #1e293b;
+        font-size: 76px;
+        line-height: 1;
+        box-shadow: 0 12px 0 rgba(20, 32, 45, .2);
+        opacity: 0;
+      }
+      .prop-label {
+        min-height: 90px;
+        padding: 13px 22px;
+        background: #facc15;
+        font-size: 44px;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+      .prop-red { background: #f87171; color: #fff; }
+      .prop-green { background: #86efac; }
+      .prop-blue { background: #bfdbfe; }
+      .p1 { top: 165px; left: 50%; transform: translateX(-50%) rotate(-5deg); }
+      .p2 { top: 95px; right: 72px; transform: rotate(7deg); }
+      .p3 { top: 135px; left: 72px; transform: rotate(-7deg); }
+      .p4 { bottom: 60px; right: 90px; transform: rotate(5deg); }
+      .p5 { bottom: 100px; left: 75px; transform: rotate(-5deg); }
+      .p6 { top: 80px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+      .coin {
+        position: absolute;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: 136px;
+        height: 136px;
+        border: 7px solid #a85816;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #fff4ad, #f5a623);
+        color: #74420f;
+        font-size: 46px;
+        font-weight: 900;
+        box-shadow: 0 12px 0 rgba(109, 65, 17, .2);
+        opacity: 0;
+      }
+      .coin-a { top: 420px; left: 95px; }
+      .coin-b { top: 540px; right: 95px; }
+      .calendar {
+        position: absolute;
+        z-index: 3;
+        top: 75px;
+        right: 72px;
+        width: 270px;
+        height: 300px;
+        padding: 20px;
+        border: 7px solid #18212c;
+        border-radius: 24px;
+        background: #fffdf6;
+        box-shadow: 0 15px 0 rgba(20,32,45,.18);
+        color: #b91c1c;
+        font-family: Arial, sans-serif;
+        font-size: 120px;
+        font-weight: 900;
+        text-align: center;
+        opacity: 0;
+      }
+      .calendar::before {
+        position: absolute;
+        top: 55px;
+        left: 0;
+        width: 100%;
+        height: 9px;
+        background: #1e293b;
+        content: "";
+      }
+      .calendar span { display: block; margin-top: 70px; font-size: 38px; }
+      .page {
+        position: absolute;
+        z-index: 3;
+        top: 690px;
+        width: 370px;
+        height: 92px;
+        border: 5px solid #7c3e1b;
+        border-radius: 12px;
+        background: #fff8df;
+        box-shadow: 0 8px 0 rgba(62, 40, 26, .15);
+        opacity: 0;
+      }
+      .page:nth-of-type(2) { left: 78px; transform: rotate(-10deg); }
+      .page:nth-of-type(3) { right: 72px; transform: rotate(8deg); }
+      .biryani {
+        position: absolute;
+        z-index: 3;
+        top: 235px;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 420px;
+        height: 235px;
+        border: 13px solid #70402b;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, #f4c65f 0 48%, #bb602c 50% 70%, #f2d18a 72%);
+        box-shadow: 0 22px 0 rgba(60,39,24,.23);
+        font-size: 104px;
+        transform: translateX(-50%);
+        opacity: 0;
+      }
+      .phone {
+        position: absolute;
+        z-index: 5;
+        top: 260px;
+        right: 66px;
+        width: 230px;
+        height: 390px;
+        border: 12px solid #17202a;
+        border-radius: 38px;
+        background: linear-gradient(#dbeafe, #fff);
+        box-shadow: 0 14px 0 rgba(20,32,45,.2);
+        opacity: 0;
+      }
+      .phone::before {
+        position: absolute;
+        top: 14px;
+        left: 68px;
+        width: 70px;
+        height: 12px;
+        border-radius: 20px;
+        background: #17202a;
+        content: "";
+      }
+      .phone::after {
+        position: absolute;
+        top: 80px;
+        left: 25px;
+        display: grid;
+        width: 155px;
+        height: 110px;
+        place-items: center;
+        border-radius: 18px;
+        background: #86efac;
+        color: #14532d;
+        content: "📸";
+        font-size: 62px;
+      }
+      .road {
+        position: absolute;
+        z-index: 0;
+        right: -80px;
+        bottom: 20px;
+        left: -80px;
+        height: 260px;
+        border-top: 12px dashed rgba(255,255,255,.9);
+        background: linear-gradient(180deg, #d49b59, #a8663d);
+        transform: perspective(360px) rotateX(12deg);
+      }
+      .rickshaw {
+        position: absolute;
+        z-index: 3;
+        right: 25px;
+        bottom: 155px;
+        font-size: 150px;
+        opacity: 0;
+      }
+      .dust {
+        position: absolute;
+        z-index: 4;
+        bottom: 330px;
+        left: 100px;
+        color: #fff3cc;
+        font-size: 120px;
+        opacity: 0;
+      }
+      .speech {
+        position: absolute;
+        z-index: 8;
+        top: 1110px;
+        left: 50%;
+        width: 900px;
+        padding: 22px 34px;
+        border: 5px solid #1e293b;
+        border-radius: 28px;
+        background: #fffdf7;
+        color: #17202a;
+        font-size: 54px;
+        font-weight: 900;
+        line-height: 1.24;
+        text-align: center;
+        box-shadow: 0 13px 0 rgba(20,32,45,.2);
+        transform: translateX(-50%);
+        opacity: 0;
+        display: none;
+      }
+      .speech .hl { color: #b45309; }
+      .speech.red { background: #b91c1c; color: #fff; border-color: #7f1d1d; }
+      .caption {
+        position: absolute;
+        z-index: 24;
+        right: 60px;
+        bottom: 370px;
+        left: 60px;
+        display: grid;
+        min-height: 112px;
+        place-items: center;
+        padding: 16px 22px;
+        border: 4px solid rgba(255,255,255,.92);
+        border-radius: 28px;
+        background: rgba(15, 23, 42, .94);
+        color: #fff;
+        font-size: 50px;
+        font-weight: 900;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 0 2px 2px #111827;
+        box-shadow: 0 14px 38px rgba(0,0,0,.24);
+        opacity: 0;
+      }
+      .caption .hl { color: #fde047; }
+      .caption.red { border-color: #fecaca; background: rgba(127, 29, 29, .96); }
+      .pill {
+        position: absolute;
+        z-index: 25;
+        top: 115px;
+        left: 50%;
+        padding: 18px 32px;
+        border: 4px solid #facc15;
+        border-radius: 999px;
+        background: rgba(15,23,42,.94);
+        color: #fff;
+        font-size: 34px;
+        font-weight: 900;
+        white-space: nowrap;
+        box-shadow: 0 9px 24px rgba(0,0,0,.2);
+        opacity: 0;
+      }
+      #s1-wallet { top: 820px; right: 90px; bottom: auto; }
+      #progress-track {
+        position: absolute;
+        z-index: 40;
+        top: 48px;
+        right: 70px;
+        left: 70px;
+        height: 9px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: rgba(255,255,255,.55);
+      }
+      #progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: #facc15;
+      }
+      #flash {
+        position: absolute;
+        z-index: 20;
+        inset: 0;
+        background: #fff7db;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .vignette {
+        position: absolute;
+        z-index: 19;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(20,25,30,.1), transparent 18%, transparent 68%, rgba(20,25,30,.2));
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+      <section id="scene1" class="scene rose">
+        <div class="scene-content">
+          <div id="s1-sumon" class="character-card card-left"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="s1-rafi" class="character-card card-right card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="s1-puppy" class="prop prop-label p1">🥺 ৫০০ টাকা?</div>
+          <div id="s1-wallet" class="prop p4">👛</div>
+          <div id="s1-speech" class="speech"><span class="hl">কালকেই</span> দিয়ে দেব!</div>
+        </div>
+        <div id="pill1" class="pill">বন্ধুত্বের পরীক্ষা</div>
+        <div id="cap1" class="caption">দোস্ত, <span class="hl">৫০০ টাকা</span> দে!</div>
+      </section>
+
+      <section id="scene2" class="scene">
+        <div class="scene-content">
+          <div id="s2-rafi" class="character-card card-left"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="s2-sumon" class="character-card card-right"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="s2-note" class="prop prop-label p1">৳ ৫০০</div>
+          <div id="s2-glow" class="coin coin-a">৳</div>
+          <div class="speech">তুই তো আমার <span class="hl">ভাই!</span></div>
+        </div>
+        <div id="pill2" class="pill">বিশ্বাস করে দিলাম</div>
+        <div id="cap2" class="caption">তুই তো আমার <span class="hl">ভাই!</span></div>
+      </section>
+
+      <section id="scene3" class="scene cool">
+        <div class="scene-content">
+          <div id="s3-rafi" class="character-card card-left card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="s3-sumon" class="character-card card-right card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="calendar" class="calendar">1<span>কালকে</span></div>
+          <div id="s3-boing" class="prop prop-label p1">আবার কালকে!</div>
+          <div class="speech">আজ না দোস্ত…<br/><span class="hl">কালকে!</span></div>
+        </div>
+        <div id="pill3" class="pill">আগামীকাল কখন?</div>
+        <div id="cap3a" class="caption">আজ না দোস্ত…</div>
+        <div id="cap3b" class="caption red">আবার <span class="hl">কালকে!</span></div>
+      </section>
+
+      <section id="scene4" class="scene deep">
+        <div class="scene-content">
+          <div id="s4-rafi" class="character-card card-center"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="page1" class="page"></div>
+          <div id="page2" class="page"></div>
+          <div id="page3" class="page"></div>
+          <div id="s4-clock" class="prop prop-label p3">৬ মাস!</div>
+          <div class="speech">আমার টাকা… <span class="hl">কই?</span></div>
+        </div>
+        <div id="pill4" class="pill">সময় যাচ্ছে… টাকা আসছে না</div>
+        <div id="cap4" class="caption">৬ মাস <span class="hl">পর…</span></div>
+      </section>
+
+      <section id="scene5" class="scene rose">
+        <div class="scene-content">
+          <div id="s5-rafi" class="character-card card-left card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="s5-sumon" class="character-card card-right card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="biryani" class="biryani">🍗 🍚 🌶️</div>
+          <div id="phone" class="phone"></div>
+          <div id="s5-shock" class="prop prop-red prop-label p1">এই যে বিরিয়ানি!</div>
+          <div class="speech">টাকা নাই, কিন্তু <span class="hl">বিরিয়ানি আছে?!</span></div>
+        </div>
+        <div id="pill5" class="pill">প্রমাণ হাতে-নাতে</div>
+        <div id="cap5" class="caption red">টাকা নাই, কিন্তু <span class="hl">বিরিয়ানি আছে?!</span></div>
+      </section>
+
+      <section id="scene6" class="scene cool">
+        <div class="scene-content">
+          <div class="road"></div>
+          <div id="s6-sumon" class="character-card card-right card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="s6-rafi" class="character-card card-left card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="rickshaw" class="rickshaw">🛺</div>
+          <div id="dust1" class="dust">💨</div>
+          <div id="dust2" class="dust">💨</div>
+          <div id="s6-yell" class="prop prop-red prop-label p1">ধর! ধর!</div>
+          <div class="speech red">আমার টাকা <span class="hl">দে!</span></div>
+        </div>
+        <div id="pill6" class="pill">ধার আদায় অভিযান</div>
+        <div id="cap6" class="caption red">আমার টাকা <span class="hl">দে!</span></div>
+      </section>
+
+      <section id="scene7" class="scene">
+        <div class="scene-content">
+          <div id="s7-sumon" class="character-card card-left card-small"><img src="assets/images/ref_sumon.jpg" alt="Sumon" /></div>
+          <div id="s7-rafi" class="character-card card-right card-small"><img src="assets/images/ref_rafi.jpg" alt="Rafi" /></div>
+          <div id="s7-coin1" class="coin coin-a">৳৫০০</div>
+          <div id="s7-coin2" class="coin coin-b">৳৫০০</div>
+          <div id="s7-twist" class="prop prop-green prop-label p1">ভাংতি নাই!</div>
+          <div id="s7-speech" class="speech">আরও <span class="hl">৫০০ দে!</span></div>
+        </div>
+        <div id="pill7" class="pill">এইবার আসল টুইস্ট!</div>
+        <div id="cap7a" class="caption">দিব তো! আগে <span class="hl">আরও ৫০০ দে…</span></div>
+        <div id="cap7b" class="caption red">ভাংতি নাই— <span class="hl">১০০০ একসাথে দিব!</span></div>
+      </section>
+
+      <div class="vignette"></div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="flash"></div>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progress-fill", { width: "100%", duration: 35, ease: "none" }, 0);
+
+      function scene(id, start, end, targets) {
+        tl.set(id, { opacity: 1 }, start);
+        tl.set(id, { opacity: 0 }, end);
+        targets.forEach((target, i) => {
+          tl.fromTo(target,
+            { opacity: 0, y: 34, scale: 0.92 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" },
+            start + 0.12 + i * 0.1
+          );
+        });
+      }
+      function caption(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: 28, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)" },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -12, duration: 0.16 }, end - 0.16);
+      }
+      function pill(id, start, end) {
+        tl.fromTo(id,
+          { opacity: 0, y: -18, xPercent: -50, scale: 0.9 },
+          { opacity: 1, y: 0, xPercent: -50, scale: 1, duration: 0.24, ease: "back.out(1.7)" },
+          start
+        );
+        tl.to(id, { opacity: 0, y: -10, duration: 0.16 }, end - 0.16);
+      }
+      function flash(time, amount = 0.36) {
+        tl.fromTo("#flash",
+          { opacity: amount },
+          { opacity: 0, duration: 0.14, immediateRender: false },
+          time
+        );
+      }
+      function bounce(id, time, y = -36) {
+        tl.to(id, { y: y, rotation: -4, duration: 0.16, ease: "power2.out" }, time)
+          .to(id, { y: 0, rotation: 0, duration: 0.28, ease: "bounce.out" }, time + 0.16);
+      }
+
+      scene("#scene1", 0, 3, ["#s1-sumon", "#s1-rafi", "#s1-puppy", "#s1-wallet", "#s1-speech"]);
+      tl.fromTo("#s1-sumon", { scale: 1 }, { scale: 1.08, duration: 3, ease: "power1.out" }, 0);
+      tl.to("#s1-puppy", { rotation: 4, scale: 1.1, duration: 0.26, yoyo: true, repeat: 3 }, 0.18);
+      pill("#pill1", 0.08, 2.92);
+      caption("#cap1", 0.35, 3);
+
+      scene("#scene2", 3, 7, ["#s2-rafi", "#s2-sumon", "#s2-note", "#s2-glow"]);
+      tl.to("#s2-note", { x: 90, y: 190, rotation: 14, duration: 0.55, ease: "power2.inOut" }, 4.0);
+      tl.to("#s2-sumon", { scale: 1.08, duration: 0.25, yoyo: true, repeat: 1 }, 4.56);
+      bounce("#s2-glow", 4.4, -45);
+      flash(3.0, 0.22);
+      pill("#pill2", 3.08, 6.92);
+      caption("#cap2", 3.35, 6.95);
+
+      scene("#scene3", 7, 12, ["#s3-rafi", "#s3-sumon", "#calendar", "#s3-boing"]);
+      tl.to("#calendar", { rotation: 12, duration: 0.22, yoyo: true, repeat: 3 }, 7.7);
+      tl.to("#calendar", { y: 18, duration: 0.3, repeat: 4, yoyo: true, ease: "none" }, 8.5);
+      bounce("#s3-boing", 9.0);
+      pill("#pill3", 7.08, 11.92);
+      caption("#cap3a", 7.35, 9.4);
+      caption("#cap3b", 9.5, 12);
+
+      scene("#scene4", 12, 18, ["#s4-rafi", "#page1", "#page2", "#page3", "#s4-clock"]);
+      tl.to("#s4-rafi", { scale: 1.08, duration: 6, ease: "none" }, 12);
+      [12.5, 13.05, 13.6, 14.15, 14.7, 15.25, 15.8, 16.35, 16.9].forEach((time, i) => {
+        tl.fromTo("#page" + (i % 3 + 1),
+          { opacity: 0, x: -220, y: -80, rotation: -20 },
+          { opacity: 0.9, x: (i % 2 ? 80 : -30), y: 820, rotation: 16, duration: 0.72, ease: "power1.in" },
+          time
+        );
+      });
+      tl.to("#s4-clock", { rotation: 9, duration: 0.2, repeat: 9, yoyo: true, ease: "none" }, 12.35);
+      pill("#pill4", 12.08, 17.92);
+      caption("#cap4", 12.4, 18);
+
+      scene("#scene5", 18, 23, ["#s5-rafi", "#s5-sumon", "#biryani", "#phone", "#s5-shock"]);
+      tl.to("#biryani", { rotation: 8, scale: 1.1, duration: 0.25, yoyo: true, repeat: 3 }, 18.4);
+      tl.to("#phone", { rotation: -8, scale: 1.1, duration: 0.2, yoyo: true, repeat: 3 }, 19.0);
+      flash(20.3, 0.42);
+      bounce("#s5-shock", 20.25, -50);
+      pill("#pill5", 18.08, 22.92);
+      caption("#cap5", 18.35, 23);
+
+      scene("#scene6", 23, 28, ["#s6-sumon", "#s6-rafi", "#rickshaw", "#dust1", "#dust2", "#s6-yell"]);
+      tl.to("#s6-sumon", { x: 90, duration: 0.72, repeat: 4, yoyo: true, ease: "power1.inOut" }, 23.25);
+      tl.to("#s6-rafi", { x: -70, duration: 0.72, repeat: 4, yoyo: true, ease: "power1.inOut" }, 23.25);
+      tl.to("#rickshaw", { x: -150, duration: 4.5, ease: "none" }, 23.2);
+      tl.to("#dust1", { opacity: 1, x: 450, duration: 0.7, repeat: 4, yoyo: true }, 23.35);
+      tl.to("#dust2", { opacity: 1, x: -180, duration: 0.65, repeat: 4, yoyo: true }, 23.65);
+      bounce("#s6-yell", 25.2);
+      pill("#pill6", 23.08, 27.92);
+      caption("#cap6", 23.4, 28);
+
+      scene("#scene7", 28, 35, ["#s7-sumon", "#s7-rafi", "#s7-coin1", "#s7-coin2", "#s7-twist", "#s7-speech"]);
+      tl.to("#s7-rafi", { scale: 1.12, duration: 3.5, ease: "power2.in" }, 31.5);
+      tl.to("#s7-coin1", { y: -35, rotation: 12, duration: 0.5, repeat: 5, yoyo: true }, 28.5);
+      tl.to("#s7-coin2", { y: -35, rotation: -12, duration: 0.5, repeat: 5, yoyo: true }, 28.7);
+      bounce("#s7-twist", 31.0, -55);
+      flash(31.0, 0.5);
+      pill("#pill7", 28.08, 34.92);
+      caption("#cap7a", 28.35, 31.5);
+      caption("#cap7b", 31.65, 35);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

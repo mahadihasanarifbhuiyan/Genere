@@ -1,0 +1,8 @@
+
+.vscode/mcp.json
+Export/
+
+**/.hyperframes/
+**/renders/
+Thumbs.db
+.DS_Store
